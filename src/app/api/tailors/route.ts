@@ -5,7 +5,7 @@ export async function GET() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("tailors")
-    .select("id,name_ar,city,district,verified,active,created_at")
+    .select("id,name_ar,city,district,bio_ar,specialties,portfolio_urls,availability,rating,review_count,verified,active,created_at")
     .eq("active", true)
     .eq("verified", true)
     .order("created_at", { ascending: false });

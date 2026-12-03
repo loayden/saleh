@@ -29,6 +29,13 @@ const checks = [
   ["tailors API", "/api/tailors", 200],
   ["wishlist anonymous API", "/api/wishlist", 200],
   ["admin products protected page", "/admin/products", 200],
+  ["admin tailors protected page", "/admin/tailors", 200],
+  ["admin messages protected page", "/admin/messages", 200],
+  ["admin reports protected page", "/admin/reports", 200],
+  ["customer tailoring requests page", "/tailoring-requests", 200],
+  ["customer messages page", "/messages", 200],
+  ["customer notifications page", "/notifications", 200],
+  ["customer measurements page", "/measurements", 200],
 ];
 let failed = 0;
 for (const [name, path, expected] of checks) {
@@ -60,6 +67,14 @@ const unauthenticatedAddresses = await fetch(`${base}/api/addresses`);
 if (unauthenticatedAddresses.status !== 401) { console.error(`FAIL protected addresses: expected 401, got ${unauthenticatedAddresses.status}`); failed += 1; } else console.log("PASS protected addresses");
 const unauthenticatedMerchantProduct = await fetch(`${base}/api/merchant/products`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 if (unauthenticatedMerchantProduct.status !== 401) { console.error(`FAIL protected merchant product API: expected 401, got ${unauthenticatedMerchantProduct.status}`); failed += 1; } else console.log("PASS protected merchant product API");
+for (const [name, path] of [["measurements", "/api/measurements"], ["notifications", "/api/notifications"], ["tailoring requests", "/api/tailoring-requests"], ["conversations", "/api/conversations"], ["admin tailors", "/api/admin/tailors"], ["admin reports", "/api/admin/reports"]]) {
+  const response = await fetch(`${base}${path}`);
+  if (response.status !== 401) { console.error(`FAIL protected ${name}: expected 401, got ${response.status}`); failed += 1; } else console.log(`PASS protected ${name}`);
+}
+const unauthenticatedReorder = await fetch(`${base}/api/orders/00000000-0000-0000-0000-000000000000/reorder`, { method: "POST" });
+if (unauthenticatedReorder.status !== 401) { console.error(`FAIL protected reorder: expected 401, got ${unauthenticatedReorder.status}`); failed += 1; } else console.log("PASS protected reorder");
+const unauthenticatedCoupon = await fetch(`${base}/api/coupons/validate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: "NO-CODE", subtotal: 100 }) });
+if (unauthenticatedCoupon.status !== 401) { console.error(`FAIL protected coupon validation: expected 401, got ${unauthenticatedCoupon.status}`); failed += 1; } else console.log("PASS protected coupon validation");
 const analytics = await fetch(`${base}/api/events`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event: "product_view", properties: { source: "smoke" } }) });
 if (analytics.status !== 200 || !(await analytics.json()).persisted) { console.error(`FAIL persisted analytics: expected 200 persisted, got ${analytics.status}`); failed += 1; } else console.log("PASS persisted analytics");
 if (failed) { console.error(`${failed} smoke checks failed`); process.exit(1); }

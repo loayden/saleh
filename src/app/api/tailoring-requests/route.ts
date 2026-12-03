@@ -5,7 +5,7 @@ export async function GET() {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "تسجيل الدخول مطلوب" }, { status: 401 });
-  const { data, error } = await supabase.from("tailoring_requests").select("id,status,customer_name,phone,city,district,address_line,height_cm,fabric_color,requested_meters,garment_type,details,reference_images,tailoring_price_egp,created_at,updated_at,tailors(name_ar)").eq("user_id", user.id).order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("tailoring_requests").select("id,status,customer_name,phone,city,district,address_line,height_cm,fabric_color,requested_meters,garment_type,details,reference_images,measurement_profile_id,appointment_at,appointment_note,quote_status,fabric_cost_egp,tailoring_price_egp,additional_services_egp,delivery_fee_egp,quote_total_egp,quote_notes,quoted_at,customer_response_at,estimated_completion_date,created_at,updated_at,tailor_id,tailors(name_ar,specialties)").eq("user_id", user.id).order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: "تعذر تحميل طلبات التفصيل" }, { status: 503 });
   return NextResponse.json({ data: data || [] });
 }
@@ -13,6 +13,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "سجّلي الدخول لحفظ طلب التفصيل ومتابعته" }, { status: 401 });
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   const required = ["customerName", "phone", "city", "district", "addressLine", "heightCm", "fabricColor", "requestedMeters", "garmentType", "details"];
   if (!body || required.some((key) => body[key] === undefined || body[key] === "")) return NextResponse.json({ error: "بيانات طلب التفصيل غير مكتملة" }, { status: 400 });
@@ -46,7 +47,33 @@ export async function POST(request: Request) {
     if (tailorError || !tailor) return NextResponse.json({ error: "الخيّاطة المختارة لم تعد متاحة" }, { status: 409 });
     tailorId = tailor.id;
   }
-  const { data, error } = await supabase.from("tailoring_requests").insert({ user_id: user?.id || null, fabric_slug: fabricSlug, tailor_id: tailorId, order_id: null, details: String(body.details), customer_name: String(body.customerName), phone: String(body.phone), whatsapp: body.whatsapp ? String(body.whatsapp) : null, city: String(body.city), district: String(body.district), address_line: String(body.addressLine), height_cm: height, fabric_color: String(body.fabricColor), requested_meters: meters, garment_type: String(body.garmentType), reference_images: referenceImages }).select("id, status, created_at").single();
+  const measurementProfileId = body.measurementProfileId ? String(body.measurementProfileId) : null;
+  if (measurementProfileId) {
+    const { data: measurement } = await supabase.from("measurement_profiles").select("id").eq("id", measurementProfileId).eq("user_id", user.id).maybeSingle();
+    if (!measurement) return NextResponse.json({ error: "ملف المقاسات المختار غير صالح" }, { status: 400 });
+  }
+  const appointmentAt = body.appointmentAt ? String(body.appointmentAt) : null;
+  if (appointmentAt) {
+    const appointmentDate = new Date(appointmentAt);
+    if (Number.isNaN(appointmentDate.getTime()) || appointmentDate.getTime() < Date.now() + 60 * 60 * 1000) return NextResponse.json({ error: "اختاري موعداً مستقبلياً بساعة على الأقل" }, { status: 400 });
+  }
+  const { data, error } = await supabase.from("tailoring_requests").insert({ user_id: user.id, fabric_slug: fabricSlug, tailor_id: tailorId, order_id: null, details: String(body.details), customer_name: String(body.customerName), phone: String(body.phone), whatsapp: body.whatsapp ? String(body.whatsapp) : null, city: String(body.city), district: String(body.district), address_line: String(body.addressLine), height_cm: height, fabric_color: String(body.fabricColor), requested_meters: meters, garment_type: String(body.garmentType), reference_images: referenceImages, measurement_profile_id: measurementProfileId, appointment_at: appointmentAt, appointment_note: body.appointmentNote ? String(body.appointmentNote).slice(0, 500) : null }).select("id, status, created_at").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 409 });
   return NextResponse.json({ request: data }, { status: 201 });
+}
+
+export async function PATCH(request: Request) {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "تسجيل الدخول مطلوب" }, { status: 401 });
+  const body = await request.json().catch(() => null) as { requestId?: unknown; action?: unknown } | null;
+  const requestId = typeof body?.requestId === "string" ? body.requestId : "";
+  if (!requestId || !["accepted", "rejected"].includes(String(body?.action))) return NextResponse.json({ error: "الرد على العرض غير صالح" }, { status: 400 });
+  const { data, error } = await supabase.rpc("respond_to_tailoring_quote", { p_request_id: requestId, p_response: String(body?.action) });
+  if (error) {
+    const message = error.message.includes("quote_not_available") ? "لا يوجد عرض سعر جاهز لهذا الطلب" : error.message.includes("request_not_found") ? "طلب التفصيل غير موجود" : "تعذر حفظ الرد على عرض السعر";
+    return NextResponse.json({ error: message }, { status: error.message.includes("request_not_found") ? 404 : 409 });
+  }
+  const row = Array.isArray(data) ? data[0] : data;
+  return NextResponse.json({ updated: true, data: row });
 }

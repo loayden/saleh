@@ -66,6 +66,11 @@
 - [x] Purchase-verified reviews and RLS-protected customer/admin support messaging
 - [x] Scheduled production health and Supabase database backup workflows without repository secrets
 - [x] Transaction-safe coupon validation, checkout discount persistence, and admin coupon controls
+- [x] Persistent tailoring workflow: verified tailor profiles, specialties, portfolios, availability, saved measurements, appointment requests, detailed quotations, customer accept/reject responses, notifications, and audit events
+- [x] Staff support inbox with customer message replies and customer notifications
+- [x] Operational reports with live order/product summaries and CSV export
+- [x] Reorder flow that revalidates current product availability, inventory, pricing, and color before adding to cart
+- [x] Supabase migration `0020_tailoring_workflow.sql` applied to the linked project
 - [ ] Verified merchant product onboarding, provider sandbox E2E, and production QA phases
 
 The remaining unchecked items require verified merchant/tailor onboarding, provisioned role accounts, external provider secrets, public webhooks, monitoring/backups, or deployment work. The current Supabase database has no verified active products or tailors, so the storefront and discovery pages intentionally render honest empty states until real records are added.

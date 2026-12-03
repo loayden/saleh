@@ -9,12 +9,15 @@
 - [x] Checkout with customer name, phone, Cairo/Alexandria address, delivery fee, and persisted order
 - [x] Inspiration upload, visualizer, Arabic assistant, and explicit provider boundaries
 - [x] Tailor discovery and quotation-request UI with saved brief/reference data
+- [x] Saved measurement selection, tailor specialties/portfolio/availability, appointment requests, detailed quotations, customer accept/reject responses, and tailoring notifications
+- [x] Order detail timeline, status events, real reorder validation against current availability/pricing, and customer support messaging
 - [x] Dedicated auth/signup, password recovery/reset, favorites, orders, addresses, editable account profile/avatar, guide, privacy, and terms pages
 
 ## Operations and security
 
 - [x] Merchant inventory dashboard, product onboarding, order status, tailoring request status, and role gate
 - [x] Admin dashboard with live counts/city aggregation plus protected product create/edit/image/publish/verify/deactivate controls
+- [x] Protected tailor profile management, staff customer-message inbox/replies, live operational reports, and CSV export
 - [x] Supabase Storage buckets and RLS for profile avatars and product images
 - [x] PostgreSQL transaction-safe inventory reservation and inventory movements
 - [x] Customer/merchant/admin/tailor RLS policies, verified-product public reads, and locked customer payment status updates
@@ -24,6 +27,7 @@
 - [x] Verified PostgreSQL dump/restore-drill scripts with checksums and safe explicit restore confirmation
 - [x] Reproducible Playwright staging E2E suite and scheduled/manual GitHub Actions workflow
 - [x] TypeScript, build, lint, smoke, migration-alignment, and mobile browser verification across public/auth/cart/checkout/protected routes
+- [x] Supabase migration `0020_tailoring_workflow.sql` applied and protected tailoring quote RPC verified by the server boundary
 
 ## Provider boundaries
 

@@ -10,7 +10,9 @@ async function context() {
 export async function GET() {
   const { supabase, user } = await context();
   if (!user) return NextResponse.json({ error: "تسجيل الدخول مطلوب" }, { status: 401 });
-  const { data, error } = await supabase.from("support_conversations").select("id,subject,status,order_id,tailoring_request_id,created_at,updated_at").eq("customer_id", user.id).order("updated_at", { ascending: false });
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const query = supabase.from("support_conversations").select("id,customer_id,subject,status,order_id,tailoring_request_id,created_at,updated_at").order("updated_at", { ascending: false });
+  const { data, error } = profile?.role === "admin" || profile?.role === "merchant" ? await query : await query.eq("customer_id", user.id);
   if (error) return NextResponse.json({ error: "تعذر تحميل المحادثات" }, { status: 503 });
   return NextResponse.json({ data: data || [] });
 }
