@@ -35,7 +35,7 @@ export default function AdminFabricRecognition() {
   const chooseFiles = (event: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.target.files || []);
     setError(""); setMessage(""); setFabrics([]); setStoredImageUrls([]);
-    if (selected.length > 16) { setFiles([]); setError("اختاري 16 صورة بحد أقصى في الدفعة الواحدة."); return; }
+    if (selected.length > 48) { setFiles([]); setError("اختاري 48 صورة بحد أقصى في الدفعة الواحدة."); return; }
     if (selected.some((file) => file.size > 20 * 1024 * 1024)) { setFiles([]); setError("حجم كل صورة يجب ألا يتجاوز 20MB قبل ضغطها."); return; }
     if (selected.some((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type))) { setFiles([]); setError("الصيغ المدعومة: JPG وPNG وWebP."); return; }
     setFiles(selected);
@@ -99,7 +99,7 @@ export default function AdminFabricRecognition() {
   return <section className="dashboard-panel fabric-recognition">
     <div className="panel-head"><div><p className="eyebrow">كتالوج الأقمشة / مراجعة ذكية</p><h2>حلّلي صور الأقمشة دفعة واحدة</h2></div><ScanSearch aria-hidden="true" /></div>
     <p>ارفعي الصور الأصلية كلها لتحليل الأنواع والألوان معاً، ثم احفظي كل نوع كمسودة مستقلة. الصور المنشورة تظل مخزوناً فعلياً؛ حددي المخزون يدوياً ولا تنشري قبل مراجعة المسؤول.</p>
-    <label className="fabric-recognition-upload"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseFiles} /><ImagePlus aria-hidden="true" /><strong>{files.length ? `${files.length} صور مختارة` : "اختاري صور الأقمشة"}</strong><small>حتى 16 صورة في الدفعة، والصور تُضغط قبل التحليل والرفع</small><Upload aria-hidden="true" /></label>
+    <label className="fabric-recognition-upload"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={chooseFiles} /><ImagePlus aria-hidden="true" /><strong>{files.length ? `${files.length} صور مختارة` : "اختاري صور الأقمشة"}</strong><small>حتى 48 صورة في تحليل واحد، والصور تُضغط قبل الرفع</small><Upload aria-hidden="true" /></label>
     <div className="fabric-recognition-actions"><button type="button" className="primary" disabled={!files.length || !!busy} onClick={() => void analyze()}>{busy === "analyze" ? "جاري تحليل كل الصور..." : "حلّلي الصور معاً"}</button><small>يحتاج مفتاح OpenAI مفعّلاً على الخادم.</small></div>
     {message && <p className="fabric-recognition-message"><CheckCircle2 aria-hidden="true" />{message}</p>}{error && <p className="fabric-recognition-error"><AlertCircle aria-hidden="true" />{error}</p>}
     {fabrics.map((fabric, index) => <article className="fabric-analysis-card" key={`${fabric.name_en}-${index}`}>

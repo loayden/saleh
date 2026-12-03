@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (response) return response;
   const body = await request.json().catch(() => null) as { images?: string[] } | null;
   const images = body?.images;
-  if (!Array.isArray(images) || images.length < 1 || images.length > 16) return NextResponse.json({ error: "اختاري من صورة واحدة إلى 16 صورة ليتم تحليلها معاً." }, { status: 400 });
+  if (!Array.isArray(images) || images.length < 1 || images.length > 48) return NextResponse.json({ error: "اختاري من صورة واحدة إلى 48 صورة ليتم تحليلها معاً." }, { status: 400 });
   const storageBase = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/`;
   if (images.some((image) => typeof image !== "string" || image.length > 2000 || !image.startsWith(storageBase))) return NextResponse.json({ error: "ارفعي الصور إلى مخزن كتالوج الأقمشة قبل التحليل." }, { status: 400 });
 
