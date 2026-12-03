@@ -19,7 +19,24 @@ export async function POST(request: Request) {
   if (!body || required.some((key) => body[key] === undefined || body[key] === "")) return NextResponse.json({ error: "بيانات طلب التفصيل غير مكتملة" }, { status: 400 });
   const referenceInput = Array.isArray(body.referenceImages) ? body.referenceImages.slice(0, 5) : [];
   if (referenceInput.some((item) => typeof item !== "string")) return NextResponse.json({ error: "صور الإلهام غير صالحة" }, { status: 400 });
-  const referenceImages = referenceInput as string[];
+  if ((referenceInput as string[]).reduce((total, image) => total + image.length, 0) > 16_000_000) return NextResponse.json({ error: "إجمالي صور الإلهام أكبر من الحد المسموح" }, { status: 413 });
+  const referenceImages: string[] = [];
+  for (const image of referenceInput as string[]) {
+    const dataUrl = image.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (dataUrl) {
+      const bytes = Buffer.from(dataUrl[2], "base64");
+      if (bytes.byteLength > 8 * 1024 * 1024) return NextResponse.json({ error: "حجم صورة الإلهام أكبر من 8MB" }, { status: 413 });
+      const extension = dataUrl[1] === "image/jpeg" ? "jpg" : dataUrl[1].split("/")[1];
+      const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("tailoring-references").upload(path, bytes, { contentType: dataUrl[1], upsert: false });
+      if (uploadError) return NextResponse.json({ error: "تعذر تخزين صورة الإلهام بشكل آمن" }, { status: 503 });
+      referenceImages.push(path);
+    } else if (image.startsWith(`${user.id}/`) && !image.includes("..")) {
+      referenceImages.push(image.slice(0, 400));
+    } else {
+      return NextResponse.json({ error: "صور الإلهام يجب أن تكون ملفات خاصة بحسابك" }, { status: 400 });
+    }
+  }
   if (referenceImages.reduce((total, image) => total + image.length, 0) > 12_000_000) return NextResponse.json({ error: "إجمالي صور الإلهام أكبر من الحد المسموح" }, { status: 413 });
   const height = Number(body.heightCm), meters = Number(body.requestedMeters);
   if (!Number.isInteger(height) || height < 80 || height > 250 || !Number.isFinite(meters) || meters <= 0) return NextResponse.json({ error: "الطول أو عدد الأمتار غير صالح" }, { status: 400 });

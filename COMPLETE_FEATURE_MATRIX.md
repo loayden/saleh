@@ -19,6 +19,7 @@
 - [x] Admin dashboard with live counts/city aggregation plus protected product create/edit/image/publish/verify/deactivate controls
 - [x] Protected tailor profile management, staff customer-message inbox/replies, live operational reports, and CSV export
 - [x] Supabase Storage buckets and RLS for profile avatars and product images
+- [x] Private tailoring-reference Storage bucket with per-customer folder RLS and server-side upload conversion
 - [x] PostgreSQL transaction-safe inventory reservation and inventory movements
 - [x] Customer/merchant/admin/tailor RLS policies, verified-product public reads, and locked customer payment status updates
 - [x] Catalog, cart, wishlist, address, order, tailoring, analytics, assistant, and inspiration APIs
