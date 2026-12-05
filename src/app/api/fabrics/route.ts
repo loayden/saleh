@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const availableOnly = request.nextUrl.searchParams.get("available") !== "false";
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.from("fabric_products").select("id,slug,name_ar,name_en,fabric_type,price_egp,width_cm,verified,active,image_url,gallery_urls,garment_inspirations,color_variants,colors,note,feel,is_new_arrival,is_best_seller,offer_price_egp,offer_ends_at,material,weight_gsm,care_instructions,delivery_note,created_at,inventory(meters)").eq("active", true).eq("verified", true).order("created_at", { ascending: false }).limit(100);
+    const { data, error } = await supabase.from("fabric_products").select("id,slug,name_ar,name_en,fabric_type,price_egp,width_cm,verified,active,image_url,gallery_urls,garment_inspirations,color_variants,colors,note,feel,is_new_arrival,is_best_seller,offer_price_egp,offer_ends_at,material,weight_gsm,care_instructions,delivery_note,created_at,inventory(meters)").eq("active", true).order("created_at", { ascending: false }).limit(100);
     if (error) throw error;
     const results = (data || []).map((fabric) => {
       const inventory = Array.isArray(fabric.inventory) ? fabric.inventory[0] : fabric.inventory;
